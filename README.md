@@ -24,12 +24,37 @@
 - iOS 18.0 以上的 iPhone
 - Apple ID（免費帳號即可）
 
+## 使用步驟
+
+### 第一次使用
+
+1. 在這個 GitHub 頁面按 **Code → Download ZIP**，下載後解壓縮。
+2. 照下面的[建立專案](#建立專案)，在 Xcode 建立 App 並貼上程式碼。
+3. 照[安裝到 iPhone](#安裝到-iphone)，把 CleanIG 裝到手機。
+4. 在手機主畫面打開 **CleanIG**，登入 Instagram。可能會要求輸入驗證碼。
+5. 確認底部導覽列沒有 Reels 按鈕。
+6. 建議移除官方 Instagram App，或把它移出主畫面，避免習慣性點開。
+
+### 日常操作
+
+| 想做的事 | 操作方式 |
+|---|---|
+| 重新整理 | 在頁面最上方往下拉 |
+| 回上一頁 | 從螢幕左側邊緣往右滑 |
+| 開外部連結 | 直接點，會自動用 Safari 開啟 |
+| 點到 Reels | 連結不會有反應，或自動回到首頁 |
+
+### 每 7 天更新一次
+
+免費 Apple ID 的簽署到期後，App 會打不開。接上 Mac，照[安裝到 iPhone](#安裝到-iphone)重新安裝即可。**不要先刪除 App**，登入狀態通常會保留。
+
 ## 建立專案
 
 1. 在 Xcode 建立 iOS App 專案（SwiftUI / Swift）。
 2. 用 `MyApp/ContentView.swift` 取代專案裡的 `ContentView.swift`。
 3. **General**：Supported Destinations 移除 Mac 和 Apple Vision；iOS 最低版本設為 18.0；Display Name 填 `CleanIG`。
 4. **Signing & Capabilities**：
+   - 如果看到 **Set Up Signing…**，先點它並登入 Apple ID
    - Team 選自己的 Personal Team，Bundle Identifier 改成自己獨有的名稱
    - Camera 與 Microphone 的 Usage Description 必須填寫，否則拍照或錄影時可能閃退
 5. 選一台 iPhone 模擬器，按 `⌘R` 測試。
@@ -52,8 +77,6 @@
    ```
 
 出現「不受信任的開發者」時，到「設定 → 一般 → VPN 與裝置管理」點信任。
-
-7 天到期後重新編譯並安裝即可，不要先刪除 App，登入狀態通常會保留。
 
 ## 調整過濾規則
 
