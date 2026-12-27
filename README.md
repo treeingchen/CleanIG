@@ -1,1 +1,70 @@
 # CleanIG
+
+沒有 Reels 入口的 iPhone 版 Instagram。用 SwiftUI + WKWebView 包住 Instagram 網頁版，並過濾 Reels。
+
+個人自用專案，與 Instagram / Meta 無關。App 不會讀取或傳送你的帳號資料，登入狀態只存在自己的手機裡。
+
+## 功能
+
+- 隱藏導覽列的 Reels 按鈕，以及指向 `/reels/`、`/reel/` 的連結
+- 誤入 Reels 頁面時自動導回首頁
+- 獨立圖示、沒有網址列、保留登入狀態、支援下拉重新整理
+- 外部連結交給 Safari 開啟
+
+## 已知限制
+
+- 動態牆貼文裡的 Reels 影片仍會出現，只擋入口和 Reels 頁面
+- 朋友私訊傳來的 Reels 也打不開
+- Instagram 改版後，過濾規則可能需要更新
+- 免費 Apple ID 簽署的 App 每 7 天要重新安裝一次
+
+## 需求
+
+- Mac 與 Xcode，建議至少留 20 GB 可用空間
+- iOS 18.0 以上的 iPhone
+- Apple ID（免費帳號即可）
+
+## 建立專案
+
+1. 在 Xcode 建立 iOS App 專案（SwiftUI / Swift）。
+2. 用 `MyApp/ContentView.swift` 取代專案裡的 `ContentView.swift`。
+3. **General**：Supported Destinations 移除 Mac 和 Apple Vision；iOS 最低版本設為 18.0；Display Name 填 `CleanIG`。
+4. **Signing & Capabilities**：
+   - Team 選自己的 Personal Team，Bundle Identifier 改成自己獨有的名稱
+   - Camera 與 Microphone 的 Usage Description 必須填寫，否則拍照或錄影時可能閃退
+5. 選一台 iPhone 模擬器，按 `⌘R` 測試。
+
+## 安裝到 iPhone
+
+先在手機開啟「設定 → 隱私權與安全性 → 開發者模式」。
+
+**方法一：** 接上手機，在 Xcode 選擇該手機，按 `⌘R`。第一次需要準備較久，也需要較多硬碟空間。
+
+**方法二（省空間）：**
+
+1. 裝置選 **Any iOS Device (arm64)**，按 `⌘B`。
+2. **Product → Show Build Folder in Finder**，找到 `Products/Debug-iphoneos/CleanIG.app`。
+3. 在終端機執行：
+
+   ```sh
+   xcrun devicectl list devices
+   xcrun devicectl device install app --device <裝置 ID> <CleanIG.app 的路徑>
+   ```
+
+出現「不受信任的開發者」時，到「設定 → 一般 → VPN 與裝置管理」點信任。
+
+7 天到期後重新編譯並安裝即可，不要先刪除 App，登入狀態通常會保留。
+
+## 調整過濾規則
+
+規則在 `ContentView.swift` 的 `ReelsFilter`。發現漏掉的入口時，在 `SELECTORS` 加一行 CSS 選擇器。
+
+Debug 版本可以用 Mac Safari 的「開發」選單檢查手機上的網頁元素。
+
+## 疑難排解
+
+| 問題 | 處理方式 |
+|---|---|
+| `Build input file cannot be found: …/Info.plist` | 專案資料夾改過名。改回原名，或更新 Build Settings 的 Info.plist File |
+| `Your team has no devices` | 接上 iPhone 後按 Try Again |
+| `dyld_shared_cache_extract_dylibs failed` | 常見原因是 Mac 空間不足。清出空間並刪除 `~/Library/Developer/Xcode/iOS DeviceSupport` 的內容，或改用方法二 |
