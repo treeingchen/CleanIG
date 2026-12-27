@@ -33,20 +33,37 @@ enum ReelsFilter {
 
       const HOME = 'https://www.instagram.com/';
       const MARK = 'data-cleanig-hidden';
+      const EXPLORE = 'data-cleanig-explore';
+      // 只有探索首頁和搜尋畫面；標籤、地點、關鍵字結果頁不算
+      const EXPLORE_PATH = /^\/explore(\/search)?\/?$/;
       const REELS_PATH = /(^|\/)reels?(\/|$)/;
 
       // 要隱藏的東西。發現漏網之魚時，在這裡加一行選擇器。
       const SELECTORS = [
         'a[href*="/reels/"]',
         'a[href$="/reels"]',
-        'a[href*="/reel/"]:not(article a)',
+        `html:not([${EXPLORE}]) a[href*="/reel/"]:not(article a)`,
         'a:has(svg[aria-label="Reels" i])',
       ].join(',');
 
       // 隱藏首頁動態牆的影片貼文（想看回影片就改成 false）
       const HIDE_FEED_VIDEOS = true;
 
-      const CSS = `${SELECTORS}, [${MARK}] { display: none !important; }`;
+      // 隱藏探索頁的推薦內容，只留搜尋（想看回推薦就改成 false）
+      const HIDE_EXPLORE = true;
+
+      // 探索頁用隱形而不是移除：版面高度不變，IG 才不會以為沒內容而一直載入
+      const CSS = `
+        ${SELECTORS}, [${MARK}] { display: none !important; }
+        html[${EXPLORE}] :is(a[href*="/p/"], a[href*="/reel/"]),
+        html[${EXPLORE}] :is(a[href*="/p/"], a[href*="/reel/"]) * {
+          visibility: hidden !important;
+        }`;
+
+      function markPage() {
+        document.documentElement?.toggleAttribute(
+          EXPLORE, HIDE_EXPLORE && EXPLORE_PATH.test(location.pathname));
+      }
 
       function addStyle() {
         if (document.getElementById('cleanig-style')) return;
@@ -74,6 +91,7 @@ enum ReelsFilter {
       // 導覽列按鈕外層常包著空殼，一起藏起來才不會留下空格
       function sweep() {
         addStyle();
+        markPage();
         const keep = new Set();
         document.querySelectorAll(SELECTORS).forEach((link) => {
           let el = link;
@@ -103,6 +121,7 @@ enum ReelsFilter {
 
       let leaving = false;
       function checkURL() {
+        markPage();
         if (leaving || !REELS_PATH.test(location.pathname)) return;
         leaving = true;
         location.replace(HOME);
