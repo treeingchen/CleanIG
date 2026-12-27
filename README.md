@@ -55,7 +55,10 @@
 1. 在 Xcode 建立 iOS App 專案（SwiftUI / Swift）。
 2. 用 `MyApp/ContentView.swift` 取代專案裡的 `ContentView.swift`。
 3. **General**：Supported Destinations 移除 Mac 和 Apple Vision；iOS 最低版本設為 18.0；Display Name 填 `CleanIG`。
-4. **App 圖示**：打開專案的 **Assets → AppIcon**，把 `MyApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png` 拖進 1024 × 1024 的格子。
+4. **App 圖示**：
+   - 打開專案的 **Assets**。如果沒有 AppIcon，按該欄底部的 **+ → iOS → iOS App Icon**，名稱要是 `AppIcon`
+   - 把 `MyApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png` 拖進 **Any Appearance** 格子，Dark 和 Tinted 留空
+   - 到 **General → App Icons and Launch Screen**，在 App Icon 填 `AppIcon`
 5. **Signing & Capabilities**：
    - 如果看到 **Set Up Signing…**，先點它並登入 Apple ID
    - Team 選自己的 Personal Team，Bundle Identifier 改成自己獨有的名稱
@@ -95,4 +98,5 @@ Debug 版本可以用 Mac Safari 的「開發」選單檢查手機上的網頁�
 |---|---|
 | `Build input file cannot be found: …/Info.plist` | 專案資料夾改過名。改回原名，或更新 Build Settings 的 Info.plist File |
 | `Your team has no devices` | 接上 iPhone 後按 Try Again |
+| `A 1024x1024 app store icon is required` | 圖片沒有放在 Any Appearance 格子 |
 | `dyld_shared_cache_extract_dylibs failed` | 常見原因是 Mac 空間不足。清出空間並刪除 `~/Library/Developer/Xcode/iOS DeviceSupport` 的內容，或改用方法二 |
