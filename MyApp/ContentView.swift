@@ -43,6 +43,9 @@ enum ReelsFilter {
         'a:has(svg[aria-label="Reels" i])',
       ].join(',');
 
+      // 隱藏首頁動態牆的影片貼文（想看回影片就改成 false）
+      const HIDE_FEED_VIDEOS = true;
+
       const CSS = `${SELECTORS}, [${MARK}] { display: none !important; }`;
 
       function addStyle() {
@@ -53,6 +56,19 @@ enum ReelsFilter {
         style.id = 'cleanig-style';
         style.textContent = CSS;
         root.appendChild(style);
+      }
+
+      // IG 會卸載捲出畫面的影片，所以要記住哪些貼文是影片，否則會忽隱忽現
+      const videoPosts = new Set();
+
+      function isVideoPost(article) {
+        const link = article.querySelector('a[href*="/p/"], a[href*="/reel/"]');
+        const id = link?.pathname.match(/\/(?:p|reel)\/([^/]+)/)?.[1];
+        // li 裡的影片屬於多張輪播貼文，保留不藏
+        const hasVideo = !!article.querySelector('a[href*="/reel/"]') ||
+          [...article.querySelectorAll('video')].some((v) => !v.closest('li'));
+        if (hasVideo && id) videoPosts.add(id);
+        return hasVideo || (id ? videoPosts.has(id) : article.hasAttribute(MARK));
       }
 
       // 導覽列按鈕外層常包著空殼，一起藏起來才不會留下空格
@@ -69,6 +85,14 @@ enum ReelsFilter {
           }
           keep.add(el);
         });
+        // 只處理首頁；從個人檔案點開的單篇影片仍可觀看
+        if (HIDE_FEED_VIDEOS && location.pathname === '/') {
+          document.querySelectorAll('article').forEach((article) => {
+            if (!isVideoPost(article)) return;
+            keep.add(article);
+            article.querySelectorAll('video').forEach((v) => v.pause());
+          });
+        }
         document.querySelectorAll(`[${MARK}]`).forEach((el) => {
           if (!keep.has(el)) el.removeAttribute(MARK);
         });
