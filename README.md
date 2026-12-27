@@ -55,11 +55,12 @@
 1. 在 Xcode 建立 iOS App 專案（SwiftUI / Swift）。
 2. 用 `MyApp/ContentView.swift` 取代專案裡的 `ContentView.swift`。
 3. **General**：Supported Destinations 移除 Mac 和 Apple Vision；iOS 最低版本設為 18.0；Display Name 填 `CleanIG`。
-4. **Signing & Capabilities**：
+4. **App 圖示**：打開專案的 **Assets → AppIcon**，把 `MyApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png` 拖進 1024 × 1024 的格子。
+5. **Signing & Capabilities**：
    - 如果看到 **Set Up Signing…**，先點它並登入 Apple ID
    - Team 選自己的 Personal Team，Bundle Identifier 改成自己獨有的名稱
    - Camera 與 Microphone 的 Usage Description 必須填寫，否則拍照或錄影時可能閃退
-5. 選一台 iPhone 模擬器，按 `⌘R` 測試。
+6. 選一台 iPhone 模擬器，按 `⌘R` 測試。
 
 ## 安裝到 iPhone
 
