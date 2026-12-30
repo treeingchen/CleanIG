@@ -43,8 +43,9 @@ enum ReelsFilter {
         'a[href*="/reels/"]',
         'a[href$="/reels"]',
         `html:not([${EXPLORE}]) a[href*="/reel/"]:not(article a)`,
-        'a:has(svg[aria-label="Reels" i])',
       ].join(',');
+      // :has 放進 CSS 會讓瀏覽器在每次畫面變動時重算，所以只在掃描時使用
+      const SCAN = `${SELECTORS}, a:has(svg[aria-label="Reels" i])`;
 
       // 隱藏首頁動態牆的影片貼文（想看回影片就改成 false）
       const HIDE_FEED_VIDEOS = true;
@@ -93,7 +94,7 @@ enum ReelsFilter {
         addStyle();
         markPage();
         const keep = new Set();
-        document.querySelectorAll(SELECTORS).forEach((link) => {
+        document.querySelectorAll(SCAN).forEach((link) => {
           let el = link;
           for (let i = 0; i < 4; i++) {
             const p = el.parentElement;
@@ -108,7 +109,7 @@ enum ReelsFilter {
           document.querySelectorAll('article').forEach((article) => {
             if (!isVideoPost(article)) return;
             keep.add(article);
-            article.querySelectorAll('video').forEach((v) => v.pause());
+            article.querySelectorAll('video').forEach((v) => { if (!v.paused) v.pause(); });
           });
         }
         document.querySelectorAll(`[${MARK}]`).forEach((el) => {
@@ -149,11 +150,19 @@ enum ReelsFilter {
         }
       }, true);
 
+      // 滑動時畫面變動很頻繁，最多每 150 毫秒掃描一次，避免卡頓
+      const SWEEP_INTERVAL = 150;
       let queued = false;
+      let lastSweep = 0;
       new MutationObserver(() => {
         if (queued) return;
         queued = true;
-        requestAnimationFrame(() => { queued = false; sweep(); });
+        const wait = Math.max(0, SWEEP_INTERVAL - (performance.now() - lastSweep));
+        setTimeout(() => requestAnimationFrame(() => {
+          queued = false;
+          lastSweep = performance.now();
+          sweep();
+        }), wait);
       }).observe(document, {
         childList: true, subtree: true, attributes: true, attributeFilter: ['href'],
       });
